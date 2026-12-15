@@ -9,8 +9,8 @@
             ['Kamar tersedia', $tersedia],
             ['Kamar terisi', $terisi],
             ['Total penyewa', $totalPenyewa],
-            ['Pendapatan bulan ini', 'Rp 0'],
-           ['Tagihan belum dibayar', $belumBayar],
+            ['Pendapatan bulan ini', 'Rp ' . number_format($pendapatan, 0, ',', '.')],
+            ['Tagihan belum dibayar', $belumBayar],
         ] as [$label, $nilai])
             <div class="rounded-2xl bg-white p-6 shadow-sm">
                 <p class="text-sm text-slate-500">{{ $label }}</p>
@@ -20,6 +20,6 @@
     </div>
 
     <div class="mt-6 rounded-2xl bg-white p-6 text-sm text-slate-500 shadow-sm">
-        Grafik pendapatan, riwayat pembayaran, dan tagihan jatuh tempo akan muncul setelah modul tagihan dibuat.
+        Grafik pendapatan dan riwayat pembayaran akan ditambahkan pada tahap grafik dan laporan.
     </div>
 </x-app-layout>

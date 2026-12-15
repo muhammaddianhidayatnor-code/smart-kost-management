@@ -14,4 +14,9 @@ class Bill extends Model
     {
         return $this->belongsTo(Booking::class);
     }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
 }

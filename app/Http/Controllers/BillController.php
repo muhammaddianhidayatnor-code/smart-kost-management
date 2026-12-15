@@ -46,6 +46,7 @@ class BillController extends Controller
     {
         abort_if($bill->status === 'lunas', 403, 'Tagihan lunas tidak boleh dihapus.');
         $bill->delete();
+        abort_if($bill->payments()->exists(), 403, 'Tagihan ini sudah memiliki pembayaran.');
 
         return redirect()->route('bills.index')->with('status', 'Tagihan berhasil dihapus.');
     }
