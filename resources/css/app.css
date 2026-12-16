@@ -1,3 +1,42 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        background-image: radial-gradient(60rem 30rem at 85% -10%, rgb(79 70 229 / 0.08), transparent);
+        background-attachment: fixed;
+    }
+
+    table thead th {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #64748b;
+        background-color: #f8fafc;
+    }
+
+    table tbody tr:hover {
+        background-color: rgb(238 242 255 / 0.5);
+    }
+
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        border-radius: 0.75rem;
+        border-color: #cbd5e1;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: #4f46e5;
+        --tw-ring-color: #4f46e5;
+    }
+}
+
+/* Kartu putih mendapat garis tipis halus */
+main .rounded-2xl.bg-white {
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 0 0 1px rgb(226 232 240 / 0.8);
+}
