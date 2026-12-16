@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\KostController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TenantController;
 use App\Models\Bill;
@@ -50,6 +53,18 @@ Route::middleware('auth')->group(function () {
         ->parameters(['pembayaran' => 'payment'])
         ->names('payments')
         ->only(['index', 'create', 'store', 'destroy']);
+
+    Route::resource('pengeluaran', ExpenseController::class)
+        ->parameters(['pengeluaran' => 'expense'])
+        ->names('expenses')
+        ->except('show');
+
+    Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+
+    Route::resource('pengumuman', AnnouncementController::class)
+        ->parameters(['pengumuman' => 'announcement'])
+        ->names('announcements')
+        ->except('show');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
