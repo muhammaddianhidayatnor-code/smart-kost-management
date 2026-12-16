@@ -11,6 +11,7 @@
             <input type="month" name="period" value="{{ $period }}" class="mt-2 block rounded-xl border-slate-300">
         </label>
         <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-white">Tampilkan</button>
+        <a href="{{ route('reports.pdf', ['period' => $period]) }}" target="_blank" class="rounded-xl border border-indigo-600 px-5 py-2.5 text-indigo-600">Unduh PDF</a>
     </form>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

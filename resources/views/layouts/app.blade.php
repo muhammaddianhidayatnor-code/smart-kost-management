@@ -21,29 +21,26 @@
            class="fixed inset-y-0 left-0 z-30 flex w-64 -translate-x-full flex-col bg-slate-800 text-white transition-transform lg:translate-x-0">
         <div class="px-6 py-6 text-lg font-bold">Smart Kost</div>
 
- <nav class="flex-1 space-y-1 overflow-y-auto px-3">
-    @foreach ([
-        ['Dashboard', 'dashboard', 'dashboard'],
-        ['Data Kos', 'kost.edit', 'kost.*'],
-        ['Data Kamar', 'rooms.index', 'rooms.*'],
-        ['Data Penyewa', 'tenants.index', 'tenants.*'],
-        ['Booking & Kontrak', 'booking.index', 'booking.*'],
-        ['Tagihan', 'bills.index', 'bills.*'],
-        ['Pembayaran', 'payments.index', 'payments.*'],
-        ['Pengeluaran', 'expenses.index', 'expenses.*'],
-        ['Laporan', 'reports.index', 'reports.*'],
-         ['Pengumuman', 'announcements.index', 'announcements.*'],
-    ] as [$label, $route, $aktif])
-        <a href="{{ route($route) }}"
-           class="block rounded-xl px-4 py-2.5 text-sm font-semibold {{ request()->routeIs($aktif) ? 'bg-indigo-600' : 'hover:bg-slate-700' }}">
-            {{ $label }}
-        </a>
-    @endforeach
-
-    @foreach (['Pengumuman', 'Pengaturan'] as $menu)
-        <span class="block px-4 py-2.5 text-sm text-slate-500">{{ $menu }} (segera)</span>
-    @endforeach
-</nav>
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3">
+            @foreach ([
+                ['Dashboard', 'dashboard', 'dashboard'],
+                ['Data Kos', 'kost.edit', 'kost.*'],
+                ['Data Kamar', 'rooms.index', 'rooms.*'],
+                ['Data Penyewa', 'tenants.index', 'tenants.*'],
+                ['Booking & Kontrak', 'booking.index', 'booking.*'],
+                ['Tagihan', 'bills.index', 'bills.*'],
+                ['Pembayaran', 'payments.index', 'payments.*'],
+                ['Pengeluaran', 'expenses.index', 'expenses.*'],
+                ['Laporan', 'reports.index', 'reports.*'],
+                ['Pengumuman', 'announcements.index', 'announcements.*'],
+                ['Pengaturan', 'settings.index', 'settings.*'],
+            ] as [$label, $route, $aktif])
+                <a href="{{ route($route) }}"
+                   class="block rounded-xl px-4 py-2.5 text-sm font-semibold {{ request()->routeIs($aktif) ? 'bg-indigo-600' : 'hover:bg-slate-700' }}">
+                    {{ $label }}
+                </a>
+            @endforeach
+        </nav>
 
         <form method="POST" action="{{ route('logout') }}" class="p-3">
             @csrf
