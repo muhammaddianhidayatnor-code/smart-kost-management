@@ -3,42 +3,64 @@
 
     @php
         $rp = fn ($angka) => 'Rp ' . number_format($angka, 0, ',', '.');
+        $rooms = \App\Models\Room::orderBy('room_number')->get();
         $hunian = $totalKamar > 0 ? round($terisi / $totalKamar * 100) : 0;
     @endphp
 
-    {{-- Banner sambutan dan tingkat hunian --}}
-    <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-slate-800 p-8 text-white shadow-lg shadow-indigo-600/20">
-        <p class="text-sm text-indigo-100">{{ now()->format('d-m-Y') }}</p>
-        <h2 class="mt-1 text-2xl font-extrabold">Halo, {{ Auth::user()->name }}</h2>
-        <p class="mt-2 text-sm text-indigo-100">
-            Tingkat hunian saat ini {{ $hunian }}% ({{ $terisi }} dari {{ $totalKamar }} kamar terisi).
-        </p>
-        <div class="mt-5 h-2 w-full max-w-md overflow-hidden rounded-full bg-white/20">
-            <div class="h-full rounded-full bg-green-400" style="width: {{ $hunian }}%"></div>
+    {{-- Sapaan dan tombol cepat --}}
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold">Selamat datang, {{ Auth::user()->name }}</h2>
+            <p class="text-sm text-slate-500">{{ now()->format('d-m-Y') }}</p>
+        </div>
+        <div class="flex gap-3 text-sm font-semibold">
+            <a href="{{ route('booking.create') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 hover:bg-slate-50">Tambah booking</a>
+            <a href="{{ route('payments.create') }}" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-white hover:bg-indigo-700">Catat pembayaran</a>
         </div>
     </div>
 
-    {{-- Kartu statistik --}}
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {{-- Denah kamar --}}
+    <section class="mt-6 rounded-2xl bg-white p-6">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="font-bold">Denah kamar</h2>
+                <p class="text-sm text-slate-500">Klik sebuah kamar untuk mengubah datanya.</p>
+            </div>
+            <div class="flex items-center gap-5 text-sm">
+                <span class="flex items-center gap-2"><span class="h-3 w-3 rounded bg-indigo-600"></span>Terisi {{ $terisi }}</span>
+                <span class="flex items-center gap-2"><span class="h-3 w-3 rounded border-2 border-green-500"></span>Kosong {{ $tersedia }}</span>
+            </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-3">
+            @forelse ($rooms as $room)
+                <a href="{{ route('rooms.edit', $room) }}"
+                   class="flex h-20 flex-col items-center justify-center rounded-xl text-center transition hover:-translate-y-0.5 {{ $room->status === 'terisi' ? 'bg-indigo-600 text-white' : 'border-2 border-green-500 bg-green-50 text-green-700' }}">
+                    <span class="text-lg font-extrabold">{{ $room->room_number }}</span>
+                    <span class="text-xs">{{ $room->status === 'terisi' ? 'Terisi' : 'Kosong' }}</span>
+                </a>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-300 py-10 text-center text-sm text-slate-500">
+                    Belum ada kamar. <a href="{{ route('rooms.create') }}" class="font-semibold text-indigo-600">Tambah kamar pertama</a>
+                </p>
+            @endforelse
+        </div>
+    </section>
+
+    {{-- Strip angka --}}
+    <section class="mt-6 grid gap-px overflow-hidden rounded-2xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ([
-            ['Total kamar', $totalKamar, 'bg-slate-100 text-slate-700', 'M4 20V8a2 2 0 012-2h12a2 2 0 012 2v12M4 14h16M8 10h3'],
-            ['Kamar tersedia', $tersedia, 'bg-green-50 text-green-600', 'M5 13l4 4L19 7'],
-            ['Kamar terisi', $terisi, 'bg-indigo-50 text-indigo-600', 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'],
-            ['Total penyewa', $totalPenyewa, 'bg-slate-100 text-slate-700', 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0'],
-            ['Pendapatan bulan ini', $rp($pendapatan), 'bg-green-50 text-green-600', 'M3 6h18v12H3zM3 10h18M7 15h3'],
-            ['Tagihan belum dibayar', $belumBayar, 'bg-red-50 text-red-600', 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'],
-        ] as [$label, $nilai, $warna, $ikon])
-            <div class="flex items-center gap-4 rounded-2xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $warna }}">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg>
-                </span>
-                <span>
-                    <span class="block text-sm text-slate-500">{{ $label }}</span>
-                    <span class="block text-2xl font-extrabold">{{ $nilai }}</span>
-                </span>
+            ['Pendapatan bulan ini', $rp($pendapatan), 'text-green-600'],
+            ['Tagihan belum dibayar', $belumBayar, 'text-red-600'],
+            ['Total penyewa', $totalPenyewa, 'text-slate-800'],
+            ['Tingkat hunian', $hunian . '%', 'text-indigo-600'],
+        ] as [$label, $nilai, $warna])
+            <div class="bg-white p-5">
+                <p class="text-sm text-slate-500">{{ $label }}</p>
+                <p class="mt-1 text-2xl font-extrabold {{ $warna }}">{{ $nilai }}</p>
             </div>
         @endforeach
-    </div>
+    </section>
 
     {{-- Grafik --}}
     <section class="mt-6 rounded-2xl bg-white p-6">
@@ -61,7 +83,7 @@
                             - {{ $payment->bill->booking->tenant->name }}
                             <span class="block text-xs text-slate-500">{{ $payment->paid_at->format('d-m-Y') }}</span>
                         </span>
-                        <span class="rounded-full bg-green-50 px-3 py-1 font-semibold text-green-600">{{ $rp($payment->amount) }}</span>
+                        <span class="font-semibold text-green-600">{{ $rp($payment->amount) }}</span>
                     </li>
                 @empty
                     <li class="py-8 text-center text-slate-500">Belum ada pembayaran.</li>
@@ -79,7 +101,7 @@
                             - {{ $bill->booking->tenant->name }}
                             <span class="block text-xs text-slate-500">Jatuh tempo {{ $bill->due_date->format('d-m-Y') }}</span>
                         </span>
-                        <span class="rounded-full bg-slate-100 px-3 py-1 font-semibold">{{ $rp($bill->amount) }}</span>
+                        <span class="font-semibold">{{ $rp($bill->amount) }}</span>
                     </li>
                 @empty
                     <li class="py-8 text-center text-slate-500">Tidak ada tagihan yang akan jatuh tempo.</li>
@@ -95,8 +117,8 @@
                 data: {
                     labels: @json($labels),
                     datasets: [
-                        { label: 'Pendapatan', data: @json($seriePendapatan), backgroundColor: '#4F46E5', borderRadius: 8 },
-                        { label: 'Pengeluaran', data: @json($seriePengeluaran), backgroundColor: '#1E293B', borderRadius: 8 },
+                        { label: 'Pendapatan', data: @json($seriePendapatan), backgroundColor: '#2563EB', borderRadius: 6 },
+                        { label: 'Pengeluaran', data: @json($seriePengeluaran), backgroundColor: '#F59E0B', borderRadius: 6 },
                     ],
                 },
                 options: {

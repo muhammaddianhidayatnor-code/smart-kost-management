@@ -17,9 +17,8 @@ use App\Models\Room;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Alamat utama langsung diarahkan ke halaman login
+Route::redirect('/', '/login');
 
 Route::get('/dashboard', function () {
     // 6 bulan terakhir, dari yang paling lama
@@ -77,6 +76,7 @@ Route::middleware('auth')->group(function () {
         ->except('show');
 
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
 
     Route::resource('pengumuman', AnnouncementController::class)
         ->parameters(['pengumuman' => 'announcement'])
@@ -87,9 +87,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('prosfile.destroy');
-
-    Route::get('/laporan/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

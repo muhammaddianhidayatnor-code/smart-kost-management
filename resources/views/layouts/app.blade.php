@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Smart Kost Management</title>
+    <title>Daykos</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -40,30 +40,34 @@
 <div x-data="{ buka: false }" class="min-h-screen">
 
     {{-- Latar gelap saat sidebar dibuka di HP --}}
-    <div x-show="buka" @click="buka = false" style="display: none;" class="fixed inset-0 z-20 bg-slate-900/40 backdrop-blur-sm lg:hidden"></div>
+    <div x-show="buka" @click="buka = false" style="display: none;" class="fixed inset-0 z-20 bg-slate-900/40 lg:hidden"></div>
 
     <aside :class="buka ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-30 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0">
+           class="fixed inset-y-0 left-0 z-30 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-600 transition-transform lg:translate-x-0">
 
+        {{-- Logo Daykos: pintu kamar --}}
         <div class="flex items-center gap-3 px-6 py-6">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M4 21h16"/>
+                    <circle cx="15" cy="12.5" r="1" fill="currentColor"/>
+                </svg>
             </span>
             <span class="leading-tight">
-                <span class="block text-base font-extrabold text-slate-800">Smart Kost</span>
-                <span class="block text-xs text-slate-400">Management</span>
+                <span class="block text-lg font-extrabold tracking-tight text-slate-800">Daykos</span>
+                <span class="block text-xs text-slate-400">Kelola kos lebih mudah</span>
             </span>
         </div>
 
         <nav class="flex-1 overflow-y-auto px-3 pb-4">
             @foreach ($menu as $grup => $items)
-                <p class="px-4 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ $grup }}</p>
+                <p class="px-4 pb-2 pt-5 text-xs font-semibold text-slate-400">{{ $grup }}</p>
 
                 @foreach ($items as [$label, $route, $pola, $ikon])
                     @php($aktif = request()->routeIs($pola))
                     <a href="{{ route($route) }}"
-                       class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition {{ $aktif ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                        <svg class="h-5 w-5 {{ $aktif ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg>
+                       class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition {{ $aktif ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 {{ $aktif ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg>
                         {{ $label }}
                     </a>
                 @endforeach
@@ -72,11 +76,11 @@
 
         <div class="border-t border-slate-200 p-4">
             <div class="flex items-center gap-3">
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-sm font-bold text-white">
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                 </span>
                 <span class="min-w-0 flex-1 leading-tight">
-                    <span class="block truncate text-sm font-semibold">{{ Auth::user()->name }}</span>
+                    <span class="block truncate text-sm font-semibold text-slate-800">{{ Auth::user()->name }}</span>
                     <span class="block text-xs text-slate-400">Pemilik kos</span>
                 </span>
             </div>
@@ -91,7 +95,7 @@
     </aside>
 
     <div class="lg:pl-64">
-        <header class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/80 px-4 py-4 backdrop-blur sm:px-8">
+        <header class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 sm:px-8">
             <div class="flex items-center gap-3">
                 <button type="button" @click="buka = true" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold lg:hidden">
                     Menu
@@ -103,7 +107,7 @@
 
             <div class="flex items-center gap-4">
                 <span class="hidden text-sm text-slate-500 sm:block">{{ now()->format('d-m-Y') }}</span>
-                <a href="{{ route('profile.edit') }}" class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">
+                <a href="{{ route('profile.edit') }}" class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                 </a>
             </div>
