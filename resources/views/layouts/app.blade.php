@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Daykos</title>
+<title>Daykos</title><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -45,12 +45,11 @@
     <aside :class="buka ? 'translate-x-0' : '-translate-x-full'"
            class="fixed inset-y-0 left-0 z-30 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-600 transition-transform lg:translate-x-0">
 
-        {{-- Logo Daykos: pintu kamar --}}
+        {{-- Logo Daykos: rumah --}}
         <div class="flex items-center gap-3 px-6 py-6">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                    <path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M4 21h16"/>
-                    <circle cx="15" cy="12.5" r="1" fill="currentColor"/>
+                    <path d="M3 11.5L12 4l9 7.5M5.5 10.2V20h13v-9.8M10 20v-5h4v5"/>
                 </svg>
             </span>
             <span class="leading-tight">
@@ -118,5 +117,79 @@
         </main>
     </div>
 </div>
+
+{{-- Toast: pesan sukses di pojok kanan atas, hilang sendiri --}}
+@if (session('status'))
+    <div x-data="{ tampil: false }"
+         x-init="$nextTick(() => tampil = true); setTimeout(() => tampil = false, 4500)"
+         x-show="tampil" style="display: none;"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="translate-x-8 opacity-0"
+         x-transition:enter-end="translate-x-0 opacity-100"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed right-4 top-20 z-50 w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
+        <div class="flex items-start gap-3 p-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <p class="flex-1 pt-1 text-sm font-semibold text-slate-800">{{ session('status') }}</p>
+            <button type="button" @click="tampil = false" class="text-slate-400 hover:text-slate-600" aria-label="Tutup">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <div class="h-1 bg-green-500" style="animation: habis 4.5s linear forwards"></div>
+    </div>
+@endif
+
+{{-- Dialog konfirmasi hapus --}}
+<div x-data="{ buka: false, pesan: '', formnya: null }"
+     @konfirmasi.window="pesan = $event.detail.pesan; formnya = $event.detail.form; buka = true"
+     @keydown.escape.window="buka = false"
+     x-show="buka" style="display: none;"
+     class="fixed inset-0 z-50 flex items-center justify-center p-4">
+
+    <div x-show="buka" x-transition.opacity @click="buka = false" class="absolute inset-0 bg-slate-900/50"></div>
+
+    <div x-show="buka"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="scale-95 opacity-0"
+         x-transition:enter-end="scale-100 opacity-100"
+         class="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
+        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        </span>
+        <h3 class="mt-4 text-lg font-bold">Yakin ingin menghapus?</h3>
+        <p class="mt-1 text-sm text-slate-500" x-text="pesan"></p>
+
+        <div class="mt-6 grid grid-cols-2 gap-3">
+            <button type="button" @click="buka = false" class="rounded-xl border border-slate-300 py-2.5 text-sm font-semibold hover:bg-slate-50">Batal</button>
+            <button type="button" @click="buka = false; formnya.submit()" class="rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Ya, hapus</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1) Form lama yang masih memakai confirm() bawaan browser diubah agar memakai dialog Daykos
+    document.querySelectorAll('form[onsubmit*="confirm"]').forEach(function (form) {
+        var cocok = form.getAttribute('onsubmit').match(/confirm\('([^']*)'\)/);
+
+        if (cocok) {
+            form.dataset.konfirmasi = cocok[1];
+            form.removeAttribute('onsubmit');
+        }
+    });
+
+    // 2) Form yang memiliki data-konfirmasi membuka dialog dulu sebelum dikirim
+    document.addEventListener('submit', function (e) {
+        var pesan = e.target.dataset ? e.target.dataset.konfirmasi : null;
+
+        if (pesan) {
+            e.preventDefault();
+            window.dispatchEvent(new CustomEvent('konfirmasi', { detail: { pesan: pesan, form: e.target } }));
+        }
+    });
+</script>
 </body>
 </html>

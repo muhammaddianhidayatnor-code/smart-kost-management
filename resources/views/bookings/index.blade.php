@@ -1,15 +1,15 @@
 <x-app-layout>
-    <x-slot name="header"><h1 class="text-xl font-bold">Booking & Kontrak</h1></x-slot>
+    <x-slot name="header"><h1 class="text-xl font-extrabold">Booking & Kontrak</h1></x-slot>
 
     @if (session('status'))
         <div class="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">{{ session('status') }}</div>
     @endif
 
-    <a href="{{ route('booking.create') }}" class="inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white">Tambah booking</a>
+    <a href="{{ route('booking.create') }}" class="inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Tambah booking</a>
 
-    <div class="mt-4 overflow-x-auto rounded-2xl bg-white shadow-sm">
+    <div class="mt-4 overflow-x-auto rounded-2xl bg-white">
         <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 text-slate-500">
+            <thead class="border-b border-slate-200">
                 <tr>
                     @foreach (['Kamar', 'Penyewa', 'Masuk', 'Keluar', 'Status', 'Aksi'] as $judul)
                         <th class="px-4 py-3">{{ $judul }}</th>
@@ -19,14 +19,21 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse ($bookings as $booking)
                     <tr>
-                        <td class="px-4 py-3 font-semibold">{{ $booking->room->room_number }}</td>
-                        <td class="px-4 py-3">{{ $booking->tenant->name }}</td>
+                        <td class="px-4 py-3 font-bold">{{ $booking->room->room_number }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
+                                    {{ strtoupper(substr($booking->tenant->name, 0, 1)) }}
+                                </span>
+                                {{ $booking->tenant->name }}
+                            </div>
+                        </td>
                         <td class="px-4 py-3">{{ $booking->start_date->format('d-m-Y') }}</td>
                         <td class="px-4 py-3">{{ $booking->end_date?->format('d-m-Y') ?? '-' }}</td>
-                        <td class="px-4 py-3">{{ ucfirst($booking->status) }}</td>
+                        <td class="px-4 py-3"><x-badge :status="$booking->status" /></td>
                         <td class="px-4 py-3">
                             <div class="flex gap-3">
-                                <a href="{{ route('booking.edit', $booking) }}" class="font-semibold text-indigo-600">Ubah</a>
+                                <a href="{{ route('booking.edit', $booking) }}" class="font-semibold text-blue-600">Ubah</a>
                                 <form method="POST" action="{{ route('booking.destroy', $booking) }}" onsubmit="return confirm('Hapus booking ini?')">
                                     @csrf
                                     @method('DELETE')
